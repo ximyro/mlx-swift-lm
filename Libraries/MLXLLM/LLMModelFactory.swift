@@ -115,6 +115,11 @@ public enum LLMTypeRegistry {
         "baichuan_m1": create(BaichuanM1Configuration.self, BaichuanM1Model.init),
         "exaone4": create(Exaone4Configuration.self, Exaone4Model.init),
         "gpt_oss": create(GPTOSSConfiguration.self, GPTOSSModel.init),
+        "inkling2_loop": { data in
+            let decoder = JSONDecoder.json5()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try Inkling2Model(decoder.decode(Inkling2Configuration.self, from: data))
+        },
         "lille-130m": create(Lille130mConfiguration.self, Lille130mModel.init),
         "olmoe": create(OlmoEConfiguration.self, OlmoEModel.init),
         "olmo2": create(Olmo2Configuration.self, Olmo2Model.init),

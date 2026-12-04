@@ -154,6 +154,9 @@ public enum ToolCallFormat: String, Hashable, Sendable, Codable, CaseIterable {
     /// Example: `<atem:function_calls><atem:invoke name="f">...</atem:invoke></atem:function_calls>`
     case atem
 
+    /// Inkling's framed reasoning, text and JSON tool-call protocol.
+    case inkling
+
     /// Mistral V11+ format with [TOOL_CALLS] and [ARGS] delimiters.
     /// Example: `[TOOL_CALLS]get_weather [ARGS]{"location": "Tokyo"}`
     case mistral
@@ -205,6 +208,8 @@ public enum ToolCallFormat: String, Hashable, Sendable, Codable, CaseIterable {
             return MiniCPM5ToolCallParser()
         case .atem:
             return ATEMToolCallParser()
+        case .inkling:
+            return InklingToolCallParser()
         case .mistral:
             return MistralToolCallParser()
         case .llama3:
@@ -264,6 +269,11 @@ public enum ToolCallFormat: String, Hashable, Sendable, Codable, CaseIterable {
                 tokenizer: tokenizer, tools: tools, stopStrings: stopStrings,
                 toolCallPolicy: toolCallPolicy)
 
+        case .inkling:
+            return InklingStreamAdapter(
+                tokenizer: tokenizer, tools: tools, stopStrings: stopStrings,
+                toolCallPolicy: toolCallPolicy)
+
         case .json, .lfm2, .xmlFunction, .qwen35, .glm4, .gemma, .gemma4, .kimiK2, .deepseek,
             .minimaxM2,
             .miniCPM5, .mistral, .llama3:
@@ -288,7 +298,7 @@ public enum ToolCallFormat: String, Hashable, Sendable, Codable, CaseIterable {
         case .atem:
             return OnyxToolRestartRule(tokenizer: tokenizer).map { [$0] } ?? []
         case .json, .lfm2, .xmlFunction, .qwen35, .glm4, .gemma, .gemma4, .kimiK2, .deepseek,
-            .minimaxM2,
+            .minimaxM2, .inkling,
             .miniCPM5, .mistral,
             .llama3:
             return []
@@ -311,7 +321,7 @@ public enum ToolCallFormat: String, Hashable, Sendable, Codable, CaseIterable {
                 }
             }
         case .json, .lfm2, .xmlFunction, .qwen35, .glm4, .gemma, .gemma4, .kimiK2, .deepseek,
-            .minimaxM2,
+            .minimaxM2, .inkling,
             .miniCPM5, .mistral, .llama3:
             0
         }
